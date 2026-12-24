@@ -308,16 +308,7 @@ class PatchTST_D1(nn.Module):
             hist = layer(hist, rpe_hist)
 
         rpe_fut = self.rpe_fut(self.n_patch_future, self.n_patch_hist)
-
-        # cross-attn 修正项
-        cross_out = self.cross_attn(fut, hist, hist, rpe_fut)  # [B, n_patch_future, d_model]
-
-        # ===== 新增：gate（逐 future patch）=====
-        # gate: [B, n_patch_future, 1]，每个 future patch 一个强度
-        gate = self.cross_gate(fut)
-
-        # ===== gated residual：保留 fut，自适应加入修正 =====
-        fut = 0.5*gate *fut +  cross_out
+        fut = self.cross_attn(fut, hist, hist, rpe_fut)
 
         fut_seq = self.patch_proj(fut)
         fut_seq = fut_seq.view(B, self.n_patch_future, self.patch_len, -1)
