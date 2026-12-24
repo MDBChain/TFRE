@@ -273,19 +273,15 @@ class PatchTST_D1(nn.Module):
 
         # 4) cross-attn (future <- history) with RPE
         rpe_fut = self.rpe_fut(self.n_patch_future, self.n_patch_hist)
-        cross_out = self.cross_attn(fut, hist, hist, rpe_fut)  # [B, n_patch_future, d_model]
+        fut = self.cross_attn(fut, hist, hist, rpe_fut)
 
-        # 5) 95.2 gated fusion：fut = 0.5*gate*fut + cross_out
-        gate = self.cross_gate(fut)  # [B, n_patch_future, 1]
-        fut = 0.5 * gate * fut + cross_out
-        # fut = fut + 0.5 * gate * cross_out
 
-        # 6) unpatchify -> seq
+        # 5) unpatchify -> seq
         fut_seq = self.patch_proj(fut)
         fut_seq = fut_seq.view(B, self.n_patch_future, self.patch_len, -1)
         fut_seq = fut_seq.reshape(B, self.pred_len, -1)
 
-        # 7) 输出功率
+        # 6) 输出功率
         return self.output_proj(fut_seq)
 
 
