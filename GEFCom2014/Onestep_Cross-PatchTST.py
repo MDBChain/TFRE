@@ -231,10 +231,8 @@ class PatchTST_D1(nn.Module):
             hist = layer(hist, rpe_hist)
 
         rpe_fut = self.rpe_fut(self.n_patch_future, self.n_patch_hist)
-        cross_out = self.cross_attn(fut, hist, hist, rpe_fut)
+        fut = self.cross_attn(fut, hist, hist, rpe_fut)
 
-        gate = self.cross_gate(fut)
-        fut = 0.5 * gate * fut + cross_out
 
         fut_seq = self.patch_proj(fut)
         fut_seq = fut_seq.view(B, self.n_patch_future, self.patch_len, -1)
